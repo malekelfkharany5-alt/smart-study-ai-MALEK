@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Study AI - رفيق المذاكرة الذكي</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button id="themeToggle" class="theme-btn">
+  🌙 الوضع الليلي
+</button>
+    <header class="header"><div class="logo"><span>🎓</span><h1>Smart Study AI</h1></div>
+<nav><a href="#home">الرئيسية</a><a href="#grades">درجاتي</a><a href="#schedule">جدول المذاكرة</a><a href="#summary">تلخيص الدروس</a><a href="#quiz">الاختبارات</a><a href="#assistant">مساعد AI</a></nav></header>
+<main>
+<section id="home" class="welcome"><h2>أهلاً بك في رفيق المذاكرة الذكي 👋</h2><p>خطوتك الأولى نحو مذاكرة أفضل ومستقبل دراسي متميز.</p>
+<label for="studentName">اسم الطالب:</label><input id="studentName" placeholder="اكتب اسمك هنا"><button type="button" onclick="showMessage()">ابدأ رحلتك الدراسية</button></section>
+<section class="dashboard"><h2>لوحة التحكم</h2><div class="cards">
+<div class="card"><span>📚</span><h3>المواد المسجلة</h3><p id="subjectsCount">0</p></div><div class="card"><span>📊</span><h3>متوسط الدرجات</h3><p id="averageGrade">0%</p></div><div class="card"><span>🎯</span><h3>هدفك الدراسي</h3><p>التفوق والنجاح</p></div></div></section>
+<section id="grades" class="section"><h2>📊 تحليل مستواي الدراسي</h2><p>أدخل درجاتك لمتابعة تقدمك.</p><form id="gradesForm"><label for="subject">اسم المادة</label><input id="subject" required placeholder="مثال: الرياضيات"><label for="grade">درجتك من 100</label><input id="grade" type="number" min="0" max="100" required><button>إضافة المادة</button></form><div id="gradesResult" class="result"><h3>نتائجك الدراسية</h3><p>لم تتم إضافة درجات حتى الآن.</p></div></section>
+<section id="schedule" class="section"><h2>📅 جدول المذاكرة الذكي</h2><p>رتب وقتك حسب درجاتك.</p><button id="createSchedule">إنشاء جدول المذاكرة</button><div id="scheduleResult" class="result">سيظهر جدول المذاكرة هنا.</div></section>
+<section id="quiz" class="section"><h2>🧠 الاختبارات</h2><p>اختر المادة والترم، ثم ابدأ اختبارًا من بنك الأسئلة.</p><button onclick="window.location.href='exam.html'">ابدأ الاختبار</button></section>aiSummarizeButton
+<section id="assistant" class="section"><h2>🤖 مساعد Smart Study AI</h2><p>اسأل عن درس أو مفهوم دراسي.</p><div id="chatMessages" class="chat-messages" aria-live="polite"><p class="bot-message">أهلاً بك! اكتب سؤالك الدراسي وسأساعدك.</p></div><textarea id="chatInput" rows="3" placeholder="اكتب سؤالك الدراسي هنا..."></textarea><button id="sendChat">اسأل ChatGPT مجانًا</button><p class="hint">سيتم فتح ChatGPT في تبويب جديد مع تجهيز سؤالك. لا يحتاج هذا الخيار إلى مفتاح API، وقد تحتاج إلى تسجيل الدخول والضغط على إرسال داخل ChatGPT.</p></section>
+<section id="progress" class="section"><h2>🏆 متابعة تقدمي</h2><div id="progressResult" class="result">أضف درجاتك لبدء متابعة تقدمك.</div></section>
+</main>
+<section class="developer-section"><h2>مصمم ومطور المشروع</h2><div class="developer-card"><div class="developer-icon">💻</div><h3>مالك إبراهيم فتحي الفخراني</h3><p class="developer-role">Founder & Developer of Smart Study AI</p><p>طالب مهتم بالبرمجة والذكاء الاصطناعي، وأسعى إلى توظيف التكنولوجيا في تطوير التعليم.</p><div class="developer-skills"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Artificial Intelligence</span></div></div></section>
+<footer class="footer"><h3>Smart Study AI</h3><p>مشروع تعليمي يهدف إلى توظيف البرمجة والذكاء الاصطناعي في تطوير التعلم.</p><p>جميع الحقوق محفوظة © 2026</p></footer>
+<script src="questions.js"></script><script src="script.js"></script>
+</body></html>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const themeToggle = document.getElementById("themeToggle");
+
+    if (!themeToggle) {
+        console.log("زر الوضع الليلي غير موجود");
+        return;
+    }
+
+    function updateTheme() {
+        const isDark = document.body.classList.contains("dark-mode");
+
+        themeToggle.textContent = isDark
+            ? "☀️ الوضع النهاري"
+            : "🌙 الوضع الليلي";
+    }
+
+    if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark-mode");
+    }
+
+    updateTheme();
+
+    themeToggle.addEventListener("click", function () {
+
+        document.body.classList.toggle("dark-mode");
+
+        const isDark = document.body.classList.contains("dark-mode");
+
+        localStorage.setItem("theme", isDark ? "dark" : "light");
+
+        updateTheme();
+
+    });
+
+});
+</script>

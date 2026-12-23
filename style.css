@@ -1,0 +1,410 @@
+/* إعدادات عامة */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Tahoma", sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #f4f7fc;
+    color: #26334d;
+    line-height: 1.7;
+}
+
+/* رأس الصفحة */
+header {
+    background: linear-gradient(135deg, #172554, #2563eb);
+    color: white;
+    padding: 22px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    box-shadow: 0 4px 15px #00000015;
+}
+
+header h1 {
+    font-size: 25px;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: #facc15;
+}
+
+/* القسم الرئيسي */
+.hero {
+    min-height: 350px;
+    padding: 70px 8%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: white;
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+}
+
+.hero h2 {
+    font-size: 36px;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    font-size: 18px;
+    margin-bottom: 25px;
+}
+
+/* الأزرار */
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+/* الأقسام */
+section {
+    padding: 35px 7%;
+    margin: 25px auto;
+}
+
+section h2 {
+    color: #1e3a8a;
+    margin-bottom: 20px;
+}
+
+/* البطاقات */
+.card,
+.dashboard-card {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px #1e3a8a10;
+    margin-bottom: 20px;
+    border: 1px solid #e5eaf5;
+    transition: 0.3s;
+}
+
+.card:hover,
+.dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px #1e3a8a18;
+}
+
+/* النماذج */
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 13px;
+    margin: 10px 0 18px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: white;
+    font-size: 16px;
+    outline: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px #2563eb20;
+}
+
+/* النتائج */
+#scheduleResult,
+#summaryResult,
+#quizResult,
+#progressResult {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 15px;
+    border-right: 5px solid #2563eb;
+}
+
+/* لوحة التحكم */
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+/* التذييل */
+footer {
+    background: #172554;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 40px;
+}
+
+/* الموبايل */
+@media (max-width: 600px) {
+    header {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    nav {
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .hero h2 {
+        font-size: 27px;
+    }
+
+    section {
+        padding: 25px 5%;
+    }
+}
+/* تحسينات Smart Study AI */
+.welcome {text-align:center;background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;border-radius:18px;padding:55px 7%;}
+.welcome h2,.welcome label {color:#fff;}
+.welcome input {max-width:480px;display:block;margin:14px auto;}
+.cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;}
+.card {text-align:center;margin:0;}
+.card span {font-size:30px;}
+.section,.dashboard {max-width:1100px;}
+.result {background:#fff;padding:20px;border-radius:12px;margin-top:15px;border-right:5px solid #2563eb;overflow-wrap:anywhere;}
+.button-row {display:flex;gap:10px;flex-wrap:wrap;}
+button:disabled {opacity:.65;cursor:wait;transform:none;}
+button.secondary {background:#0f766e;}
+.developer-section {max-width:900px;margin:30px auto;text-align:center;padding:30px;}
+.developer-card {background:#fff;border:1px solid #e5eaf5;border-radius:18px;padding:28px;box-shadow:0 5px 20px #1e3a8a10;}
+.developer-icon {font-size:42px;}
+.developer-role {color:#2563eb;font-weight:bold;}
+.developer-skills {display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:15px;}
+.developer-skills span {background:#dbeafe;color:#1e40af;border-radius:20px;padding:6px 12px;}
+.chat-messages {background:#fff;border:1px solid #dbe3ef;border-radius:12px;padding:15px;min-height:120px;max-height:350px;overflow:auto;margin:15px 0;}
+.bot-message,.user-message {padding:10px 14px;border-radius:12px;margin:8px 0;white-space:pre-wrap;}
+.bot-message {background:#eff6ff;border-right:4px solid #2563eb;}
+.user-message {background:#dcfce7;border-right:4px solid #16a34a;}
+.hint {font-size:13px;color:#64748b;margin-top:10px;}
+/* Dark Mode */
+body.dark-mode {
+    background: #121827;
+    color: #f1f5f9;
+}
+
+body.dark-mode header,
+body.dark-mode nav,
+body.dark-mode .card,
+body.dark-mode .dashboard,
+body.dark-mode .section,
+body.dark-mode .footer,
+body.dark-mode .welcome {
+    background: #1e293b;
+    color: #f1f5f9;
+}
+
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode p,
+body.dark-mode label {
+    color: #f1f5f9;
+}
+
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+    background: #334155;
+    color: white;
+    border-color: #475569;
+}
+
+body.dark-mode button {
+    color: white;
+}
+
+.theme-btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    background: #334155;
+    color: white;
+    margin: 10px;
+    font-weight: bold;
+}
+/* Dark Mode - Fix Contrast */
+
+body.dark-mode .section,
+body.dark-mode .card,
+body.dark-mode .developer-section,
+body.dark-mode .developer-section div {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+}
+
+body.dark-mode .section *,
+body.dark-mode .card *,
+body.dark-mode .developer-section * {
+    color: #f8fafc !important;
+}
+
+body.dark-mode input,
+body.dark-mode textarea,
+body.dark-mode select {
+    background-color: #334155 !important;
+    color: #ffffff !important;
+    border-color: #64748b !important;
+}
+
+body.dark-mode button {
+    color: #ffffff;
+}
+/* Dark Mode - Developer & AI Fix */
+
+body.dark-mode #assistant,
+body.dark-mode #assistant > div,
+body.dark-mode .developer-section,
+body.dark-mode .developer-section > div {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+}
+
+body.dark-mode #assistant input,
+body.dark-mode #assistant textarea,
+body.dark-mode .developer-section input {
+    background-color: #334155 !important;
+    color: #ffffff !important;
+    border-color: #64748b !important;
+}
+
+body.dark-mode #assistant button,
+body.dark-mode .developer-section button {
+    background-color: #334155 !important;
+    color: #ffffff !important;
+}
+
+body.dark-mode #assistant input::placeholder,
+body.dark-mode #assistant textarea::placeholder {
+    color: #cbd5e1 !important;
+}
+/* Dark Mode - Schedule & Quiz */
+
+body.dark-mode #schedule,
+body.dark-mode #quiz {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border-radius: 15px;
+}
+
+body.dark-mode #schedule h2,
+body.dark-mode #schedule p,
+body.dark-mode #quiz h2,
+body.dark-mode #quiz p,
+body.dark-mode #schedule label,
+body.dark-mode #quiz label {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #schedule input,
+body.dark-mode #schedule select,
+body.dark-mode #quiz input,
+body.dark-mode #quiz select {
+    background: #334155 !important;
+    color: white !important;
+    border-color: #64748b !important;
+}
+
+body.dark-mode #schedule button,
+body.dark-mode #quiz button {
+    background: #0284c7;
+    color: white !important;
+}
+/* ===== FINAL DARK MODE BACKGROUND FIX ===== */
+
+body.dark-mode {
+    background: #0b1120 !important;
+    color: #f8fafc !important;
+}
+
+body.dark-mode header,
+body.dark-mode footer {
+    background: #111c33 !important;
+}
+
+body.dark-mode section,
+body.dark-mode .section,
+body.dark-mode .dashboard {
+    background: transparent !important;
+}
+
+body.dark-mode .card,
+body.dark-mode .dashboard-card,
+body.dark-mode .developer-card,
+body.dark-mode .result,
+body.dark-mode #scheduleResult,
+body.dark-mode #summaryResult,
+body.dark-mode #quizResult,
+body.dark-mode #progressResult,
+body.dark-mode .chat-messages {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: #475569 !important;
+}
+
+body.dark-mode .bot-message {
+    background: #263b59 !important;
+    color: #ffffff !important;
+}
+
+body.dark-mode .user-message {
+    background: #164e3d !important;
+    color: #ffffff !important;
+}
+
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+    background: #172338 !important;
+    color: #ffffff !important;
+    border-color: #64748b !important;
+}
+
+body.dark-mode .hint {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode .developer-skills span {
+    background: #263b59 !important;
+    color: #ffffff !important;
+}
+
+body.dark-mode .welcome {
+    background: linear-gradient(135deg, #172554, #1e40af) !important;
+}

@@ -16,6 +16,7 @@ function shuffle(list) {
   return copy;
 }
 function startExam(){
+  if(!window.SSAAuth?.currentUser){alert("سجّل الدخول أولاً من الصفحة الرئيسية، ثم ارجع لبدء الاختبار.");return;}
   if(!student.value.trim()){alert("اكتب اسم الطالب أولاً");student.focus();return;}
   if(!window.questionBank){alert("قاعدة الأسئلة لم يتم تحميلها. راجع questions.js.");return;}
   const bank=window.questionBank[subject.value]?.[term.value];
@@ -50,6 +51,10 @@ function submitExam(auto=false){
   const score=questions.reduce((n,q,i)=>n+(userAnswers[i]===q.answer?1:0),0);
   exam.hidden=true;result.hidden=false;
   $("score").textContent=`${student.value.trim()} — نتيجتك ${score} من ${questions.length} (${Math.round(score/questions.length*100)}%)${auto?" — انتهى الوقت":""}`;
+  const subjectName=subject.options[subject.selectedIndex].text;
+  const scoreText=`${score} من ${questions.length} (${Math.round(score/questions.length*100)}%)`;
+  const record={subject:subjectName,score,maximum:questions.length,percentage:Math.round(score/questions.length*100),scoreText,date:new Date().toLocaleString("ar-EG"),student:student.value.trim()};
+  try{const key="smartStudyDataV2";const saved=JSON.parse(localStorage.getItem(key)||"{}");saved.exams=Array.isArray(saved.exams)?saved.exams:[];saved.exams.push(record);localStorage.setItem(key,JSON.stringify(saved));window.SSAApp?.updateExamRecord(record);window.SSACloud?.saveExam(record).catch(err=>console.warn("تعذر الحفظ السحابي",err));}catch(err){console.warn(err);}
   const review=$("review");review.replaceChildren();
   questions.forEach((q,i)=>{
     const item=document.createElement("div");item.className="review-item";

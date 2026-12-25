@@ -14,6 +14,7 @@
   </header>
 
   <main class="container">
+    <p id="authGateHint" style="text-align:center;color:#64748b">يجب تسجيل الدخول من الصفحة الرئيسية قبل تنفيذ الاختبار. <a href="index.html">العودة للمنصة</a></p>
 
     <section id="setup">
       <h2>ابدأ اختبارك</h2>
@@ -65,7 +66,10 @@
     </section>
 
   </main>
+<div hidden><span id="userStatus"></span><button id="loginOpen"></button><p id="authFeedback"></p></div>
+<script src="firebase-config.js"></script>
 <script src="questions.js"></script>
 <script src="exam.js"></script>
+<script type="module" src="firebase-auth.js"></script>
 </body>
 </html>

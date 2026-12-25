@@ -1,173 +1,52 @@
-// Smart Study AI - وظائف الصفحة الرئيسية
 "use strict";
-
-function showMessage() {
-  const name = document.getElementById("studentName").value.trim();
-  if (!name) return alert("من فضلك اكتب اسمك أولاً");
-  alert(`أهلاً بك يا ${name} في Smart Study AI 🎓`);
-}
-
-const grades = [];
-const gradesForm = document.getElementById("gradesForm");
-gradesForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const subjectName = document.getElementById("subject").value.trim();
-  const grade = Number(document.getElementById("grade").value);
-  if (!subjectName || !Number.isFinite(grade) || grade < 0 || grade > 100) {
-    alert("أدخل اسم المادة ودرجة صحيحة من 0 إلى 100."); return;
-  }
-  const existing = grades.find(x => x.subject.toLowerCase() === subjectName.toLowerCase());
-  if (existing) existing.grade = grade;
-  else grades.push({subject: subjectName, grade});
-  displayGrades();
-  gradesForm.reset();
-});
-
-function displayGrades() {
-  const result = document.getElementById("gradesResult");
-  result.replaceChildren();
-  const heading = document.createElement("h3"); heading.textContent = "نتائجك الدراسية"; result.append(heading);
-  grades.forEach(item => {
-    const p = document.createElement("p"); p.textContent = `${item.subject}: ${item.grade}%`; result.append(p);
-  });
-  const average = grades.reduce((sum, x) => sum + x.grade, 0) / grades.length;
-  document.getElementById("subjectsCount").textContent = grades.length;
-  document.getElementById("averageGrade").textContent = `${average.toFixed(1)}%`;
-  document.getElementById("progressResult").textContent = `متوسط مستواك الدراسي: ${average.toFixed(1)}%`;
-}
-
-document.getElementById("createSchedule").addEventListener("click", () => {
-  const result = document.getElementById("scheduleResult");
-  if (!grades.length) { result.textContent = "أضف درجات المواد أولاً لإنشاء جدول مناسب."; return; }
-  result.replaceChildren();
-  const heading = document.createElement("h3"); heading.textContent = "جدول المذاكرة المقترح"; result.append(heading);
-  [...grades].sort((a,b) => a.grade-b.grade).forEach((item,index) => {
-    const p = document.createElement("p");
-    const minutes = item.grade < 50 ? 90 : item.grade < 75 ? 60 : 30;
-    p.textContent = `اليوم ${index+1}: مادة ${item.subject} — ${minutes} دقيقة`;
-    result.append(p);
-  });
-});
-
-// تلخيص محلي يعمل دون API أو اتصال بالإنترنت.
-function makeLocalSummary(source) {
-  const cleaned = String(source || "")
-    .replace(/\r/g, "\n")
-    .replace(/[ \t]+/g, " ")
-    .replace(/\n{2,}/g, "\n")
-    .trim();
-
-  if (!cleaned) return "اكتب نص الدرس أولاً.";
-
-  // تقسيم النص إلى جمل مع دعم علامات الترقيم العربية والإنجليزية.
-  let sentences = cleaned
-    .split(/(?<=[.!؟؛])\s+|[\n]+/)
-    .map(s => s.trim())
-    .filter(s => s.length >= 18);
-
-  if (sentences.length === 0) {
-    // إذا كان النص فقرة واحدة دون علامات ترقيم، نقسمه إلى مقاطع معقولة.
-    const words = cleaned.split(/\s+/);
-    if (words.length < 12) return "النص قصير جدًا. أضف جزءًا أكبر من الدرس للحصول على ملخص مفيد.";
-    const chunkSize = Math.ceil(words.length / 4);
-    for (let i = 0; i < words.length; i += chunkSize) {
-      const part = words.slice(i, i + chunkSize).join(" ").trim();
-      if (part) sentences.push(part);
-    }
-  }
-
-  if (sentences.length === 0) {
-    return "لم أتمكن من تقسيم النص. أضف فقرة من الدرس ثم حاول مرة أخرى.";
-  }
-
-  const stopWords = new Set([
-    "من","في","على","إلى","عن","أن","إن","كان","كانت","هو","هي","هذا","هذه",
-    "ذلك","التي","الذي","مع","ما","لا","ولا","ثم","أو","و","ب","ل","قد","كما",
-    "كل","بعد","قبل","بين","عند","حيث","إذا","حتى","لكن","إنما","هناك"
-  ]);
-  const words = cleaned.toLowerCase().match(/[\u0600-\u06FFa-zA-Z0-9]+/g) || [];
-  const freq = Object.create(null);
-  for (const word of words) {
-    if (word.length > 2 && !stopWords.has(word)) freq[word] = (freq[word] || 0) + 1;
-  }
-
-  const scored = sentences.map((sentence, index) => {
-    const terms = sentence.toLowerCase().match(/[\u0600-\u06FFa-zA-Z0-9]+/g) || [];
-    let score = 0;
-    for (const term of terms) score += freq[term] || 0;
-    score = terms.length ? score / Math.sqrt(terms.length) : 0;
-    if (/تعريف|أهمية|يتكون|ينقسم|ينتج|يسمى|يُسمى|يتميز|القانون|القاعدة|النتيجة|السبب/.test(sentence)) score += 2;
-    if (index === 0) score += 0.5;
-    return { sentence, index, score };
-  });
-
-  const wanted = Math.min(5, Math.max(2, Math.ceil(sentences.length * 0.35)));
-  const selected = scored
-    .sort((a, b) => b.score - a.score)
-    .slice(0, Math.min(wanted, sentences.length))
-    .sort((a, b) => a.index - b.index)
-    .map(item => "• " + item.sentence);
-
-  return "أهم أفكار الدرس:\\n\\n" + selected.join("\\n\\n");
-}
-function showSummary(text, title="الملخص") {
-  const box = document.getElementById("summaryResult");
-  box.replaceChildren();
-  const h = document.createElement("h3"); h.textContent = title;
-  const p = document.createElement("p"); p.textContent = text;
-  box.append(h,p);
-}
-document.getElementById("summarizeButton").addEventListener("click", () => {
-  const text = document.getElementById("lessonText").value.trim();
-  if (!text) { showSummary("اكتب نص الدرس أولاً."); return; }
-  showSummary(makeLocalSummary(text), "ملخص الدرس");
-});
-
-function openChatGPT(prompt) {
-  const url = "https://chatgpt.com/?q=" + encodeURIComponent(prompt);
-  // Called directly from a click handler to comply with popup-blocker rules.
-  const tab = window.open(url, "_blank");
-  if (!tab) {
-    showSummary("المتصفح منع فتح تبويب جديد. اسمح بالنوافذ المنبثقة لهذا الموقع، أو استخدم زر «تلخيص الدرس» للحصول على ملخص محلي.", "تعذر فتح ChatGPT");
-    return false;
-  }
-  try { tab.opener = null; } catch (_) {}
-  return true;
-}
-
-document.getElementById("aiSummarizeButton").addEventListener("click", () => {
-  const text = document.getElementById("lessonText").value.trim();
-  if (!text) { showSummary("اكتب نص الدرس أولاً."); return; }
-  const prompt = "لخّص الدرس التالي بالعربية في نقاط واضحة، مع الالتزام بمعلومات النص وعدم إضافة معلومات من خارجه:\\n\\n" + text;
-  const opened = openChatGPT(prompt);
-  if (opened) {
-    showSummary("تم فتح ChatGPT في تبويب جديد ومعه نص الدرس وطلب التلخيص. قد تحتاج إلى تسجيل الدخول ثم الضغط على إرسال داخل ChatGPT.", "التلخيص عبر ChatGPT");
-  }
-});
-
-function addChatMessage(text, role) {
-  const p = document.createElement("p"); p.className = role === "user" ? "user-message" : "bot-message";
-  p.textContent = text; document.getElementById("chatMessages").append(p);
-  p.scrollIntoView({behavior:"smooth",block:"nearest"});
-}
-document.getElementById("sendChat").addEventListener("click", () => {
-  const input = document.getElementById("chatInput");
-  const message = input.value.trim();
-  if (!message) {
-    alert("اكتب سؤالك أولاً.");
-    input.focus();
-    return;
-  }
-  addChatMessage(message, "user");
-  openChatGPT(message);
-  addChatMessage("تم فتح ChatGPT في تبويب جديد مع تجهيز سؤالك. إذا لم يُرسل تلقائيًا، اضغط زر إرسال داخل ChatGPT.", "bot");
-  input.value = "";
-});
-
-// Enter للإرسال، وShift+Enter لسطر جديد.
-document.getElementById("chatInput").addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-    document.getElementById("sendChat").click();
-  }
-});
+const $ = id => document.getElementById(id);
+const STORE_KEY = "smartStudyDataV2";
+const state = { tasks:[], grades:[], flashcards:[], resources:[], attendance:[], exams:[], authMode:"login", pendingAction:null };
+function readStore(){try{const saved=JSON.parse(localStorage.getItem(STORE_KEY)||"{}");Object.keys(state).forEach(k=>{if(Array.isArray(state[k])&&Array.isArray(saved[k]))state[k]=saved[k];});}catch(e){console.warn("تعذر قراءة البيانات المحلية",e);}}
+function exportData(){return {tasks:state.tasks,grades:state.grades,flashcards:state.flashcards,resources:state.resources,attendance:state.attendance,exams:state.exams};}
+function saveStore(){const data=exportData();localStorage.setItem(STORE_KEY,JSON.stringify(data));if(window.SSACloud?.saveAppData)window.SSACloud.saveAppData(data).catch(err=>console.warn("تعذر مزامنة البيانات",err));}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function closeMenu(){ $("sideMenu").classList.remove("open");$("sideOverlay").classList.remove("open");$("menuToggle").setAttribute("aria-expanded","false"); }
+$("menuToggle").addEventListener("click",()=>{$("sideMenu").classList.add("open");$("sideOverlay").classList.add("open");$("menuToggle").setAttribute("aria-expanded","true");});
+$("menuClose").addEventListener("click",closeMenu);$("sideOverlay").addEventListener("click",closeMenu);document.querySelectorAll(".side-nav a").forEach(a=>a.addEventListener("click",closeMenu));
+function setTheme(dark){document.body.classList.toggle("dark-mode",dark);$("themeToggle").textContent=dark?"☀️":"🌙";localStorage.setItem("ssaTheme",dark?"dark":"light");}
+setTheme(localStorage.getItem("ssaTheme")==="dark");$("themeToggle").addEventListener("click",()=>setTheme(!document.body.classList.contains("dark-mode")));
+function openAuth(action){state.pendingAction=action||null;$("authModal").hidden=false;$("authFeedback").textContent="";}
+function closeAuth(){$("authModal").hidden=true;}
+$("loginOpen").addEventListener("click",()=>openAuth());$("authClose").addEventListener("click",closeAuth);$("authModal").addEventListener("click",e=>{if(e.target===$("authModal"))closeAuth();});
+function setAuthMode(mode){state.authMode=mode;const signup=mode==="signup";$("authTitle").textContent=signup?"إنشاء حساب جديد":"تسجيل الدخول";$("authName").parentElement.hidden=!signup;$("authName").required=signup;$("authSubmit").textContent=signup?"إنشاء الحساب":"تسجيل الدخول";$("authModeToggle").textContent=signup?"لديك حساب بالفعل؟ سجّل الدخول":"ليس لديك حساب؟ أنشئ حسابًا";$("authPassword").autocomplete=signup?"new-password":"current-password";}
+setAuthMode("login");$("authModeToggle").addEventListener("click",()=>setAuthMode(state.authMode==="login"?"signup":"login"));
+$("authForm").addEventListener("submit",async e=>{e.preventDefault();const payload={name:$("authName").value.trim(),email:$("authEmail").value.trim(),password:$("authPassword").value};$("authFeedback").textContent="جارٍ الاتصال بخدمة الحسابات...";if(!window.SSAAuth){$("authFeedback").textContent="خدمة Firebase غير جاهزة. أضف إعدادات مشروعك في firebase-config.js ثم أعد تحميل الصفحة.";return;}try{if(state.authMode==="signup")await window.SSAAuth.signUp(payload);else await window.SSAAuth.signIn(payload);closeAuth();if(state.pendingAction){const action=state.pendingAction;state.pendingAction=null;runAction(action);} }catch(err){$("authFeedback").textContent=err.message||"تعذر إتمام العملية. تحقق من البيانات وإعداد Firebase.";}});
+function requireAuth(action){if(window.SSAAuth?.currentUser)return true;openAuth(action);return false;}
+function runAction(action){if(action==="task")addTask(true);if(action==="grade")addGrade(true);if(action==="flash")addFlashcard(true);if(action==="resource")addResource(true);if(action==="attendance")addAttendance(true);}
+function renderTasks(){const box=$("taskList");if(!state.tasks.length){box.className="task-list empty-state";box.textContent="لم تضف مهام بعد.";return;}box.className="task-list";box.innerHTML=state.tasks.map((t,i)=>`<div class="list-row"><div><b>${escapeHtml(t.title)}</b><small>${escapeHtml(t.subject)} · ${escapeHtml(t.date)}</small></div><button class="delete-btn" data-delete-task="${i}">حذف</button></div>`).join("");}
+function addTask(authorized=false){if(!authorized&&!requireAuth("task"))return;const subject=$("taskSubject").value.trim(),title=$("taskTitle").value.trim(),date=$("taskDate").value;if(!subject||!title||!date)return;state.tasks.push({subject,title,date});saveStore();renderTasks();$("taskForm").reset();}
+$("taskForm").addEventListener("submit",e=>{e.preventDefault();addTask();});$("taskList").addEventListener("click",e=>{const b=e.target.closest("[data-delete-task]");if(b){state.tasks.splice(Number(b.dataset.deleteTask),1);saveStore();renderTasks();}});
+function renderGrades(){const box=$("gradesResult");if(!state.grades.length){box.className="result-list empty-state";box.textContent="لم تتم إضافة درجات بعد.";}else{box.className="result-list";box.innerHTML=state.grades.map((g,i)=>`<div class="list-row"><b>${escapeHtml(g.subject)}</b><strong>${Number(g.grade).toFixed(1)}%</strong><button class="delete-btn" data-delete-grade="${i}">حذف</button></div>`).join("");}const avg=state.grades.length?state.grades.reduce((s,g)=>s+Number(g.grade),0)/state.grades.length:0;$("subjectsCount").textContent=state.grades.length;$("averageGrade").textContent=avg.toFixed(1)+"%";$("progressResult").textContent=state.grades.length?`متوسط مستواك ${avg.toFixed(1)}%. ${avg<60?"خصص وقتًا إضافيًا للمواد التي تحتاج إلى دعم.":avg<85?"أداؤك جيد، واصل المراجعة.":"أداء متميز، حافظ على تقدمك."}`:"أضف درجاتك لبدء تحليل المستوى.";$("examCount").textContent=state.exams.length;}
+function addGrade(authorized=false){if(!authorized&&!requireAuth("grade"))return;const subject=$("subject").value.trim(),grade=Number($("grade").value);if(!subject||!Number.isFinite(grade)||grade<0||grade>100){alert("أدخل اسم المادة ودرجة صحيحة من 0 إلى 100.");return;}const old=state.grades.find(g=>g.subject.toLowerCase()===subject.toLowerCase());if(old)old.grade=grade;else state.grades.push({subject,grade});saveStore();renderGrades();$("gradesForm").reset();}
+$("gradesForm").addEventListener("submit",e=>{e.preventDefault();addGrade();});$("gradesResult").addEventListener("click",e=>{const b=e.target.closest("[data-delete-grade]");if(b){state.grades.splice(Number(b.dataset.deleteGrade),1);saveStore();renderGrades();}});
+function renderFlashcards(){const box=$("flashcardList");if(!state.flashcards.length){box.className="flash-grid empty-state";box.textContent="لا توجد بطاقات بعد.";return;}box.className="flash-grid";box.innerHTML=state.flashcards.map((c,i)=>`<div class="flash-card" tabindex="0" data-flash="${i}"><small>اضغط لإظهار الإجابة</small><b>${escapeHtml(c.q)}</b><div class="answer">${escapeHtml(c.a)}</div></div>`).join("");}
+function addFlashcard(authorized=false){if(!authorized&&!requireAuth("flash"))return;const q=$("flashQuestion").value.trim(),a=$("flashAnswer").value.trim();if(!q||!a)return;state.flashcards.push({q,a});saveStore();renderFlashcards();$("flashcardForm").reset();}
+$("flashcardForm").addEventListener("submit",e=>{e.preventDefault();addFlashcard();});$("flashcardList").addEventListener("click",e=>{const c=e.target.closest("[data-flash]");if(c)c.classList.toggle("revealed");});$("flashcardList").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const c=e.target.closest("[data-flash]");if(c){e.preventDefault();c.classList.toggle("revealed");}}});
+function renderResources(){const box=$("resourceList");if(!state.resources.length){box.className="resource-list empty-state";box.textContent="لم تضف مراجع بعد.";return;}box.className="resource-list";box.innerHTML=state.resources.map((r,i)=>`<div class="list-row"><div><b>${escapeHtml(r.name)}</b><small><a href="${escapeHtml(r.url)}" target="_blank" rel="noopener">فتح المرجع ↗</a></small></div><button class="delete-btn" data-delete-resource="${i}">حذف</button></div>`).join("");}
+function addResource(authorized=false){if(!authorized&&!requireAuth("resource"))return;const name=$("resourceName").value.trim(),url=$("resourceUrl").value.trim();if(!name||!/^https?:\/\//i.test(url)){alert("أدخل اسم المرجع ورابطًا يبدأ بـ https:// أو http://");return;}state.resources.push({name,url});saveStore();renderResources();$("resourceForm").reset();}
+$("resourceForm").addEventListener("submit",e=>{e.preventDefault();addResource();});$("resourceList").addEventListener("click",e=>{const b=e.target.closest("[data-delete-resource]");if(b){state.resources.splice(Number(b.dataset.deleteResource),1);saveStore();renderResources();}});
+function renderAttendance(){const box=$("attendanceList");if(!state.attendance.length){box.className="result-list empty-state";box.textContent="لا توجد سجلات حضور بعد.";return;}box.className="result-list";box.innerHTML=state.attendance.map((a,i)=>`<div class="list-row"><b>${escapeHtml(a.date)}</b><strong>${escapeHtml(a.status)}</strong><button class="delete-btn" data-delete-attendance="${i}">حذف</button></div>`).join("");}
+function addAttendance(authorized=false){if(!authorized&&!requireAuth("attendance"))return;const date=$("attendanceDate").value,status=$("attendanceStatus").value;if(!date)return;const old=state.attendance.find(a=>a.date===date);if(old)old.status=status;else state.attendance.push({date,status});saveStore();renderAttendance();$("attendanceForm").reset();}
+$("attendanceForm").addEventListener("submit",e=>{e.preventDefault();addAttendance();});$("attendanceList").addEventListener("click",e=>{const b=e.target.closest("[data-delete-attendance]");if(b){state.attendance.splice(Number(b.dataset.deleteAttendance),1);saveStore();renderAttendance();}});
+function renderExamHistory(){const box=$("examHistory");if(!state.exams.length){box.className="result-list empty-state";box.textContent="لا توجد اختبارات محفوظة على هذا الجهاز حتى الآن.";return;}box.className="result-list";box.innerHTML=state.exams.slice().reverse().map(x=>`<div class="list-row"><div><b>${escapeHtml(x.subject||"اختبار")}</b><small>${escapeHtml(x.date||"")}</small></div><strong>${escapeHtml(x.scoreText||"")}</strong></div>`).join("");$("examCount").textContent=state.exams.length;}
+function updateExamRecord(record){state.exams.push(record);saveStore();renderExamHistory();renderGrades();}
+window.SSAApp={updateExamRecord,exportData,importData(data){Object.keys(data||{}).forEach(k=>{if(Array.isArray(state[k])&&Array.isArray(data[k]))state[k]=data[k];});saveStore();renderTasks();renderGrades();renderFlashcards();renderResources();renderAttendance();renderExamHistory();}};
+$("openExam").addEventListener("click",()=>{const sub=$("bankSubject").value,term=$("bankTerm").value;sessionStorage.setItem("ssaExamSubject",sub);sessionStorage.setItem("ssaExamTerm",term);location.href="exam.html";});
+function makeLocalSummary(source){const text=String(source||"").replace(/\s+/g," ").trim();if(text.length<40)return "النص قصير جدًا. أضف جزءًا أكبر من الدرس.";const sentences=text.split(/(?<=[.!؟؛])\s+/).filter(s=>s.length>15);if(sentences.length<2){const words=text.split(" "),size=Math.ceil(words.length/4);for(let i=0;i<words.length;i+=size)sentences.push(words.slice(i,i+size).join(" "));}const terms=text.toLowerCase().match(/[\u0600-\u06ffa-z]{3,}/g)||[],freq={};terms.forEach(w=>freq[w]=(freq[w]||0)+1);const stop=new Set(["على","من","إلى","هذا","هذه","التي","الذي","كان","كانت","هناك","حيث","كما","بعد","قبل","بين","عند"]);const scored=sentences.map((s,i)=>({s,i,score:(s.toLowerCase().match(/[\u0600-\u06ffa-z]{3,}/g)||[]).reduce((n,w)=>n+(stop.has(w)?0:freq[w]||0),0)})).sort((a,b)=>b.score-a.score).slice(0,Math.min(5,Math.max(2,Math.ceil(sentences.length*.35)))).sort((a,b)=>a.i-b.i);return "أهم أفكار الدرس:\n\n"+scored.map(x=>"• "+x.s).join("\n\n");}
+$("summarizeButton").addEventListener("click",()=>{$("summaryResult").textContent=makeLocalSummary($("lessonText").value);});
+function openChatGPT(prompt){const tab=window.open("https://chatgpt.com/?q="+encodeURIComponent(prompt),"_blank","noopener,noreferrer");if(!tab)alert("اسمح بالنوافذ المنبثقة لهذا الموقع ثم حاول مرة أخرى.");}
+$("aiSummarizeButton").addEventListener("click",()=>{const text=$("lessonText").value.trim();if(!text)return alert("اكتب نص الدرس أولاً.");openChatGPT("لخّص الدرس التالي بالعربية في نقاط واضحة، والتزم بمعلومات النص فقط:\n\n"+text);});
+$("sendChat").addEventListener("click",()=>{const q=$("chatInput").value.trim();if(!q)return alert("اكتب سؤالك أولاً.");openChatGPT(q);});
+$("welcomeStart").addEventListener("click",()=>{const name=$("studentName").value.trim();if(name){sessionStorage.setItem("ssaGuestName",name);alert("أهلاً بك يا "+name+" في Smart Study AI!");}else document.querySelector("#services").scrollIntoView({behavior:"smooth"});});
+$("printReport").addEventListener("click",()=>{const name=window.SSAAuth?.currentUser?.displayName||sessionStorage.getItem("ssaGuestName")||"طالب المنصة";const report=`تقرير الأداء الدراسي\nالطالب: ${name}\nالتاريخ: ${new Date().toLocaleDateString("ar-EG")}\n\n${state.grades.map(g=>g.subject+": "+g.grade+"%").join("\n")}\n\nمتوسط الدرجات: ${state.grades.length?(state.grades.reduce((s,g)=>s+Number(g.grade),0)/state.grades.length).toFixed(1):0}%\nعدد الاختبارات: ${state.exams.length}`;const w=window.open("","_blank");if(!w){alert("اسمح بالنوافذ المنبثقة لطباعة التقرير.");return;}w.document.write(`<html lang="ar" dir="rtl"><meta charset="utf-8"><title>تقرير Smart Study AI</title><body style="font-family:Tahoma;padding:35px;white-space:pre-wrap;line-height:2"><h2>Smart Study AI – تقرير الأداء</h2>${escapeHtml(report)}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();});
+const challengeQuestions=[{q:"ما ناتج 7 × 8؟",a:["54","56","64"],correct:1},{q:"أي كوكب يُعرف بالكوكب الأحمر؟",a:["المريخ","الزهرة","زحل"],correct:0},{q:"ما جمع كلمة (كتاب)؟",a:["كتابات","كاتبون","كتب"],correct:2}];let challengeIndex=0,challengeScore=0;
+$("startChallenge").addEventListener("click",()=>{challengeIndex=0;challengeScore=0;renderChallenge();});
+function renderChallenge(){const box=$("challengeBox");box.hidden=false;if(challengeIndex>=challengeQuestions.length){box.innerHTML=`<b>انتهى التحدي!</b><p>نتيجتك: ${challengeScore} من ${challengeQuestions.length}</p><button id="challengeAgain">إعادة التحدي</button>`;$("challengeAgain").addEventListener("click",()=>{challengeIndex=0;challengeScore=0;renderChallenge();});return;}const q=challengeQuestions[challengeIndex];box.innerHTML=`<b>السؤال ${challengeIndex+1} من ${challengeQuestions.length}: ${q.q}</b><div>${q.a.map((a,i)=>`<button data-answer="${i}">${a}</button>`).join("")}</div>`;box.querySelectorAll("[data-answer]").forEach(b=>b.addEventListener("click",()=>{if(Number(b.dataset.answer)===q.correct)challengeScore++;challengeIndex++;renderChallenge();}));}
+function loadExamChoice(){const s=sessionStorage.getItem("ssaExamSubject"),t=sessionStorage.getItem("ssaExamTerm");if(s&&$("bankSubject"))$("bankSubject").value=s;if(t&&$("bankTerm"))$("bankTerm").value=t;}
+readStore();renderTasks();renderGrades();renderFlashcards();renderResources();renderAttendance();renderExamHistory();loadExamChoice();$("taskDate").value=new Date().toISOString().slice(0,10);$("attendanceDate").value=new Date().toISOString().slice(0,10);

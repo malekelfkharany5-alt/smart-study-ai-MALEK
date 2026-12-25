@@ -1,65 +1,82 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl"
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101a35"><meta name="description" content="Smart Study AI - منصة تعليمية لتنظيم المذاكرة والاختبارات ومتابعة التقدم">
 <title>Smart Study AI - رفيق المذاكرة الذكي</title><link rel="stylesheet" href="style.css">
 </head>
 <body>
-<button id="themeToggle" class="theme-btn">
-  🌙 الوضع الليلي
-</button>
-    <header class="header"><div class="logo"><span>🎓</span><h1>Smart Study AI</h1></div>
-<nav><a href="#home">الرئيسية</a><a href="#grades">درجاتي</a><a href="#schedule">جدول المذاكرة</a><a href="#summary">تلخيص الدروس</a><a href="#quiz">الاختبارات</a><a href="#assistant">مساعد AI</a></nav></header>
-<main>
-<section id="home" class="welcome"><h2>أهلاً بك في رفيق المذاكرة الذكي 👋</h2><p>خطوتك الأولى نحو مذاكرة أفضل ومستقبل دراسي متميز.</p>
-<label for="studentName">اسم الطالب:</label><input id="studentName" placeholder="اكتب اسمك هنا"><button type="button" onclick="showMessage()">ابدأ رحلتك الدراسية</button></section>
-<section class="dashboard"><h2>لوحة التحكم</h2><div class="cards">
-<div class="card"><span>📚</span><h3>المواد المسجلة</h3><p id="subjectsCount">0</p></div><div class="card"><span>📊</span><h3>متوسط الدرجات</h3><p id="averageGrade">0%</p></div><div class="card"><span>🎯</span><h3>هدفك الدراسي</h3><p>التفوق والنجاح</p></div></div></section>
-<section id="grades" class="section"><h2>📊 تحليل مستواي الدراسي</h2><p>أدخل درجاتك لمتابعة تقدمك.</p><form id="gradesForm"><label for="subject">اسم المادة</label><input id="subject" required placeholder="مثال: الرياضيات"><label for="grade">درجتك من 100</label><input id="grade" type="number" min="0" max="100" required><button>إضافة المادة</button></form><div id="gradesResult" class="result"><h3>نتائجك الدراسية</h3><p>لم تتم إضافة درجات حتى الآن.</p></div></section>
-<section id="schedule" class="section"><h2>📅 جدول المذاكرة الذكي</h2><p>رتب وقتك حسب درجاتك.</p><button id="createSchedule">إنشاء جدول المذاكرة</button><div id="scheduleResult" class="result">سيظهر جدول المذاكرة هنا.</div></section>
-<section id="quiz" class="section"><h2>🧠 الاختبارات</h2><p>اختر المادة والترم، ثم ابدأ اختبارًا من بنك الأسئلة.</p><button onclick="window.location.href='exam.html'">ابدأ الاختبار</button></section>aiSummarizeButton
-<section id="assistant" class="section"><h2>🤖 مساعد Smart Study AI</h2><p>اسأل عن درس أو مفهوم دراسي.</p><div id="chatMessages" class="chat-messages" aria-live="polite"><p class="bot-message">أهلاً بك! اكتب سؤالك الدراسي وسأساعدك.</p></div><textarea id="chatInput" rows="3" placeholder="اكتب سؤالك الدراسي هنا..."></textarea><button id="sendChat">اسأل ChatGPT مجانًا</button><p class="hint">سيتم فتح ChatGPT في تبويب جديد مع تجهيز سؤالك. لا يحتاج هذا الخيار إلى مفتاح API، وقد تحتاج إلى تسجيل الدخول والضغط على إرسال داخل ChatGPT.</p></section>
-<section id="progress" class="section"><h2>🏆 متابعة تقدمي</h2><div id="progressResult" class="result">أضف درجاتك لبدء متابعة تقدمك.</div></section>
+<header class="topbar">
+  <button id="menuToggle" class="icon-btn" aria-label="فتح القائمة" aria-expanded="false">☰</button>
+  <a class="brand" href="#home"><span class="brand-mark">🎓</span><span>Smart Study <b>AI</b><small>رفيقك في رحلة التفوق</small></span></a>
+  <div class="top-actions"><span id="userStatus" class="user-status">زائر</span><button id="loginOpen" class="small-btn">تسجيل الدخول</button><button id="themeToggle" class="icon-btn" aria-label="تغيير المظهر">🌙</button></div>
+</header>
+<div id="sideOverlay" class="side-overlay"></div>
+<aside id="sideMenu" class="side-menu" aria-label="القائمة الرئيسية">
+  <div class="side-head"><div class="brand-mark">🎓</div><div><b>Smart Study AI</b><small>أقسام المنصة</small></div><button id="menuClose" class="icon-btn" aria-label="إغلاق القائمة">×</button></div>
+  <nav class="side-nav">
+    <a href="#home">🏠 الرئيسية</a><a href="#organizer">🗓️ منظم المذاكرة</a><a href="#questionBank">📚 بنك الأسئلة</a><a href="#level">📊 تحليل المستوى</a><a href="#flashcards">🃏 البطاقات التعليمية</a><a href="#reports">📄 التقارير والشهادات</a><a href="#competitions">🏆 المسابقات التعليمية</a><a href="#library">📖 مكتبة الكتب والمراجع</a><a href="#attendance">🗓️ متابعة الحضور</a><a href="#grades">📈 درجاتي</a><a href="#summary">✍️ تلخيص الدروس</a><a href="#assistant">🤖 مساعد Smart Study</a>
+  </nav>
+  <div class="why-box"><h3>لماذا أنشأنا Smart Study AI؟</h3><p>لنجعل التعلم أكثر تنظيمًا وتفاعلًا، ونوفر للطالب أدوات تساعده على المذاكرة والتدريب ومتابعة تقدمه في مكان واحد.</p></div>
+</aside>
+<main id="mainContent">
+<section id="home" class="hero section-wrap">
+  <div class="hero-copy"><span class="eyebrow">منصتك التعليمية الذكية</span><h1>تعلم بذكاء،<br><em>وتقدم بثقة.</em></h1><p>كل أدوات رحلتك الدراسية في مكان واحد: خطط، تدرب، راجع، وتابع تقدمك خطوة بخطوة.</p><div class="hero-actions"><a class="primary-btn" href="#organizer">ابدأ رحلتك</a><a class="ghost-btn" href="#services">اكتشف الخدمات</a></div><div class="hero-note">✨ الصفحة الرئيسية متاحة للجميع — سجّل عند تنفيذ الخدمات لحفظ تقدمك.</div></div>
+  <div class="hero-art" aria-label="رسم توضيحي لطالب يذاكر"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="study-card"><span>📚</span><b>خطتك اليوم</b><small>خطوة صغيرة كل يوم</small><div class="fake-progress"><i></i></div></div><div class="student-illustration"><div class="student-hair"></div><div class="student-face"><i></i><i></i><b></b></div><div class="student-body"><span>✦</span></div></div><div class="float-bubble bubble-one">💡</div><div class="float-bubble bubble-two">⭐</div></div>
+</section>
+<section class="welcome-strip section-wrap"><div><h2>أهلاً بك في Smart Study AI 👋</h2><p>ابدأ باسمك، واستكشف الأدوات المتاحة قبل تسجيل الدخول.</p></div><div class="welcome-input"><input id="studentName" placeholder="اسم الطالب (اختياري)" aria-label="اسم الطالب"><button id="welcomeStart" class="primary-btn">ابدأ</button></div></section>
+<section id="services" class="section-wrap section-block"><div class="section-heading"><span class="eyebrow">كل ما تحتاجه</span><h2>خدمات المنصة</h2><p>ثماني خدمات تساعدك على إدارة رحلتك التعليمية.</p></div>
+<div class="service-grid">
+<a class="service-card" href="#organizer"><span class="service-icon">🗓️</span><h3>منظم المذاكرة</h3><p>أنشئ خطة مذاكرة ونظّم مهامك اليومية.</p><b>افتح الخدمة ←</b></a>
+<a class="service-card" href="#questionBank"><span class="service-icon">📚</span><h3>بنك الأسئلة</h3><p>تدرب على أسئلة المواد والاختبارات المتاحة.</p><b>افتح الخدمة ←</b></a>
+<a class="service-card" href="#level"><span class="service-icon">📊</span><h3>تحليل المستوى</h3><p>تابع درجاتك ومتوسط أدائك الدراسي.</p><b>افتح الخدمة ←</b></a>
+<a class="service-card" href="#flashcards"><span class="service-icon">🃏</span><h3>البطاقات التعليمية</h3><p>أنشئ بطاقات سؤال وجواب للمراجعة.</p><b>افتح الخدمة ←</b></a>
+<a class="service-card" href="#reports"><span class="service-icon">📄</span><h3>التقارير والشهادات PDF</h3><p>جهّز تقريرًا قابلًا للطباعة والحفظ PDF.</p><b>افتح الخدمة ←</b></a>
+<a class="service-card" href="#competitions"><span class="service-icon">🏆</span><h3>المسابقات التعليمية</h3><p>شارك في تحديات تدريبية وتابع نتيجتك.</p><b>افتح الخدمة ←</b></a>
+<a class="service-card" href="#library"><span class="service-icon">📖</span><h3>مكتبة الكتب والمراجع</h3><p>احتفظ بروابط الكتب والمصادر المفيدة.</p><b>افتح الخدمة ←</b></a>
+<a class="service-card" href="#attendance"><span class="service-icon">🗓️</span><h3>متابعة الحضور</h3><p>سجّل أيام الحضور والغياب وراجع سجلّك.</p><b>افتح الخدمة ←</b></a>
+</div></section>
+<section id="organizer" class="section-wrap section-block"><div class="section-heading"><span class="eyebrow">خطط يومك</span><h2>🗓️ منظم المذاكرة</h2><p>جهّز جدولك دون تسجيل، وسجّل الدخول لحفظه في حسابك.</p></div><div class="panel"><form id="taskForm" class="inline-form"><label>المادة<input id="taskSubject" required placeholder="مثال: الرياضيات"></label><label>المهمة<input id="taskTitle" required placeholder="مثال: مراجعة الدرس الأول"></label><label>التاريخ<input id="taskDate" type="date" required></label><button class="primary-btn" type="submit">إضافة للخطة</button></form><div id="taskList" class="task-list empty-state">لم تضف مهام بعد.</div></div></section>
+<section id="questionBank" class="section-wrap section-block"><div class="section-heading"><span class="eyebrow">تدرب واختبر نفسك</span><h2>📚 بنك الأسئلة</h2><p>اختر المادة والفصل الدراسي لعرض الاختبار المتاح.</p></div><div class="panel"><div class="inline-form"><label>المادة<select id="bankSubject"><option value="math">الرياضيات</option><option value="science">العلوم المتكاملة</option><option value="arabic">اللغة العربية</option><option value="english">اللغة الإنجليزية</option><option value="history">التاريخ</option><option value="philosophy">الفلسفة والمنطق</option></select></label><label>الفصل الدراسي<select id="bankTerm"><option value="term1">الترم الأول</option><option value="term2">الترم الثاني</option></select></label><button id="openExam" class="primary-btn">ابدأ الاختبار</button></div><p id="bankInfo" class="hint">يتم تحميل الأسئلة من بنك الأسئلة المرفق بالمشروع.</p></div></section>
+<section id="level" class="section-wrap section-block"><div class="section-heading"><span class="eyebrow">اعرف تقدمك</span><h2>📊 تحليل المستوى</h2><p>أدخل درجاتك لمتابعة متوسطك والمواد التي تحتاج إلى مراجعة.</p></div><div class="panel"><form id="gradesForm" class="inline-form"><label>اسم المادة<input id="subject" required placeholder="اسم المادة"></label><label>الدرجة من 100<input id="grade" type="number" min="0" max="100" required placeholder="0 - 100"></label><button class="primary-btn">حفظ الدرجة</button></form><div class="stats-grid"><div class="stat-card"><small>عدد المواد</small><strong id="subjectsCount">0</strong></div><div class="stat-card"><small>متوسط الدرجات</small><strong id="averageGrade">0%</strong></div><div class="stat-card"><small>الاختبارات المسجلة</small><strong id="examCount">0</strong></div></div><div id="gradesResult" class="result-list empty-state">لم تتم إضافة درجات بعد.</div><div id="progressResult" class="hint">أضف درجاتك لبدء تحليل المستوى.</div></div></section>
+<section id="flashcards" class="section-wrap section-block"><div class="section-heading"><span class="eyebrow">مراجعة سريعة</span><h2>🃏 البطاقات التعليمية</h2><p>أنشئ بطاقاتك الخاصة واختبر تذكرك للمعلومة.</p></div><div class="panel"><form id="flashcardForm" class="inline-form"><label>السؤال<input id="flashQuestion" required placeholder="اكتب السؤال"></label><label>الإجابة<input id="flashAnswer" required placeholder="اكتب الإجابة"></label><button class="primary-btn">إضافة بطاقة</button></form><div id="flashcardList" class="flash-grid empty-state">لا توجد بطاقات بعد.</div></div></section>
+<section id="reports" class="section-wrap section-block"><div class="section-heading"><span class="eyebrow">ملخص إنجازاتك</span><h2>📄 التقارير والشهادات PDF</h2><p>أنشئ تقريرًا من بيانات الدرجات والاختبارات المسجلة على هذا الجهاز.</p></div><div class="panel report-panel"><div><h3>تقرير الأداء الدراسي</h3><p>يتضمن اسم الطالب والمواد والدرجات ومتوسط الأداء.</p></div><button id="printReport" class="primary-btn">طباعة / حفظ PDF</button></div></section>
+<section id="competitions" class="section-wrap section-block"><div class="section-heading"><span class="eyebrow">تحدَّ نفسك</span><h2>🏆 المسابقات التعليمية</h2><p>تحديات تدريبية قصيرة لتنشيط الذاكرة.</p></div><div class="panel contest-panel"><div><span class="contest-icon">⚡</span><h3>تحدي المعلومة</h3><p>أجب عن سؤال تدريبي وسجّل نتيجتك ضمن سجل التحديات.</p></div><button id="startChallenge" class="primary-btn">ابدأ التحدي</button><div id="challengeBox" class="challenge-box" hidden></div></div></section>
+<section id="library" class="section-wrap section-block"><div class="section-heading"><span class="eyebrow">مصادرك في مكان واحد</span><h2>📖 مكتبة الكتب والمراجع</h2><p>أضف روابط الكتب والمراجع التي تستخدمها واحتفظ بها في قائمتك.</p></div><div class="panel"><form id="resourceForm" class="inline-form"><label>اسم المرجع<input id="resourceName" required placeholder="اسم الكتاب أو المرجع"></label><label>رابط المرجع<input id="resourceUrl" type="url" required placeholder="https://..."></label><button class="primary-btn">إضافة للمكتبة</button></form><div id="resourceList" class="resource-list empty-state">لم تضف مراجع بعد.</div></div></section>
+<section id="attendance" class="section-wrap section-block"><div class="section-heading"><span class="eyebrow">انتظامك يصنع الفرق</span><h2>🗓️ متابعة الحضور</h2><p>سجّل حضورك أو غيابك وراجع سجل الأيام.</p></div><div class="panel"><form id="attendanceForm" class="inline-form"><label>التاريخ<input id="attendanceDate" type="date" required></label><label>الحالة<select id="attendanceStatus"><option value="حضور">حضور</option><option value="غياب">غياب</option></select></label><button class="primary-btn">تسجيل الحالة</button></form><div id="attendanceList" class="result-list empty-state">لا توجد سجلات حضور بعد.</div></div></section>
+<section id="grades" class="section-wrap section-block"><div class="section-heading"><span class="eyebrow">نتائجك</span><h2>📈 سجل الدرجات</h2></div><div class="panel"><div id="examHistory" class="result-list empty-state">لا توجد اختبارات محفوظة على هذا الجهاز حتى الآن.</div></div></section>
+<section id="summary" class="section-wrap section-block"><div class="section-heading"><span class="eyebrow">راجع بتركيز</span><h2>✍️ تلخيص الدروس</h2><p>الصق نص الدرس للحصول على ملخص محلي سريع.</p></div><div class="panel"><label class="full-label" for="lessonText">نص الدرس</label><textarea id="lessonText" rows="7" placeholder="الصق نص الدرس هنا..."></textarea><div class="button-row"><button id="summarizeButton" class="primary-btn">تلخيص سريع بدون إنترنت</button><button id="aiSummarizeButton" class="ghost-btn">فتح ChatGPT للتلخيص</button></div><div id="summaryResult" class="result-list" aria-live="polite"></div></div></section>
+<section id="assistant" class="section-wrap section-block"><div class="section-heading"><span class="eyebrow">اسأل وتعلّم</span><h2>🤖 مساعد Smart Study</h2><p>اكتب سؤالك الدراسي، وسنفتح محادثة ChatGPT لمتابعة السؤال.</p></div><div class="panel"><textarea id="chatInput" rows="3" placeholder="اكتب سؤالك الدراسي هنا..."></textarea><button id="sendChat" class="primary-btn">متابعة السؤال على ChatGPT</button><p class="hint">يتطلب استخدام ChatGPT الاتصال بالإنترنت وقد يتطلب تسجيل الدخول إليه. لا يوجد اتصال API مدمج في هذه النسخة.</p></div></section>
+<section id="adminPanel" class="section-wrap section-block" hidden><div class="section-heading"><span class="eyebrow">إدارة المنصة</span><h2>لوحة المطور</h2><p>عرض حسابات الطلاب وملخص بياناتهم. تظهر فقط للحسابات التي تحمل صلاحية admin الموثقة من Firebase.</p></div><div class="panel"><button id="refreshAdmin" class="primary-btn">تحديث بيانات الطلاب</button><div id="adminStudents" class="result-list empty-state">لا توجد بيانات للعرض.</div></div></section>
+<section class="developer-section section-wrap"><div class="developer-card"><div class="developer-avatar">M</div><span class="eyebrow">مصمم ومطور المشروع</span><h2>مالك إبراهيم فتحي الفخراني</h2><p>Founder & Developer of Smart Study AI</p><div class="developer-skills"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>AI</span></div></div></section>
+<section class="why-footer section-wrap"><h2>لماذا أنشأنا Smart Study AI؟</h2><p>لأننا نؤمن أن الطالب يستحق أدوات تعليمية بسيطة ومنظمة تساعده على التخطيط والمراجعة والتدريب وقياس التقدم. هدفنا جمع هذه الأدوات في منصة واحدة قابلة للتطوير.</p></section>
 </main>
-<section class="developer-section"><h2>مصمم ومطور المشروع</h2><div class="developer-card"><div class="developer-icon">💻</div><h3>مالك إبراهيم فتحي الفخراني</h3><p class="developer-role">Founder & Developer of Smart Study AI</p><p>طالب مهتم بالبرمجة والذكاء الاصطناعي، وأسعى إلى توظيف التكنولوجيا في تطوير التعليم.</p><div class="developer-skills"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Artificial Intelligence</span></div></div></section>
-<footer class="footer"><h3>Smart Study AI</h3><p>مشروع تعليمي يهدف إلى توظيف البرمجة والذكاء الاصطناعي في تطوير التعلم.</p><p>جميع الحقوق محفوظة © 2026</p></footer>
-<script src="questions.js"></script><script src="script.js"></script>
+<footer class="footer"><b>Smart Study AI – MALEK</b><p>منصة تعليمية قيد التطوير © 2026</p></footer>
+<div id="authModal" class="modal" hidden>
+  <div class="modal-card">
+    <button id="authClose" class="modal-close" aria-label="إغلاق">×</button>
+    <span class="eyebrow">حسابك التعليمي</span>
+    <h2 id="authTitle">تسجيل الدخول</h2>
+    <p id="authMessage">سجّل باستخدام البريد الإلكتروني أو رقم الهاتف أو حساب Google، لحفظ بياناتك ومتابعة تقدمك.</p>
+
+    <form id="authForm">
+      <label>الاسم
+        <input id="authName" autocomplete="name" placeholder="اسم الطالب">
+      </label>
+
+<label>البريد الإلكتروني أو الهاتف        <input id="authEmail" type="email" required autocomplete="email" placeholder="name@example.com">
+      </label>
+
+      <label>كلمة المرور
+        <input id="authPassword" type="password" minlength="6" required autocomplete="current-password" placeholder="6 أحرف على الأقل">
+      </label>
+
+      <button id="authSubmit" class="primary-btn" type="submit">تسجيل الدخول</button>
+    </form>
+
+    <button id="authModeToggle" class="text-btn">ليس لديك حساب؟ أنشئ حسابًا</button>
+    <p id="authFeedback" class="hint" aria-live="polite"></p>
+    <p class="tiny-note">يلزم إعداد مشروع Firebase وربط إعداداته لتفعيل الحسابات السحابية.</p>
+  </div>
+</div><script src="questions.js"></script><script src="firebase-config.js"></script><script src="script.js"></script><script type="module" src="firebase-auth.js"></script>
 </body></html>
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    const themeToggle = document.getElementById("themeToggle");
-
-    if (!themeToggle) {
-        console.log("زر الوضع الليلي غير موجود");
-        return;
-    }
-
-    function updateTheme() {
-        const isDark = document.body.classList.contains("dark-mode");
-
-        themeToggle.textContent = isDark
-            ? "☀️ الوضع النهاري"
-            : "🌙 الوضع الليلي";
-    }
-
-    if (localStorage.getItem("theme") === "dark") {
-        document.body.classList.add("dark-mode");
-    }
-
-    updateTheme();
-
-    themeToggle.addEventListener("click", function () {
-
-        document.body.classList.toggle("dark-mode");
-
-        const isDark = document.body.classList.contains("dark-mode");
-
-        localStorage.setItem("theme", isDark ? "dark" : "light");
-
-        updateTheme();
-
-    });
-
-});
-</script>
